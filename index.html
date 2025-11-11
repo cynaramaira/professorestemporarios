@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professores em Pernambuco</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=Roboto+Mono:wght@700;900&family=Caveat:wght@700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .classroom-container {
+            width: 600px;
+            height: 600px;
+            background: #8b4513;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            position: relative;
+        }
+
+        .classroom-container::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            border: 2px solid #654321;
+            border-radius: 8px;
+            pointer-events: none;
+        }
+
+        .whiteboard {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, #fafafa 0%, #f5f5f5 100%);
+            border-radius: 8px;
+            padding: 35px 30px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .whiteboard::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                repeating-linear-gradient(90deg, transparent, transparent 99px, rgba(0,0,0,0.02) 99px, rgba(0,0,0,0.02) 100px),
+                repeating-linear-gradient(0deg, transparent, transparent 99px, rgba(0,0,0,0.02) 99px, rgba(0,0,0,0.02) 100px);
+            pointer-events: none;
+            opacity: 0.3;
+        }
+
+        .logo {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 90px;
+            height: auto;
+            opacity: 0.95;
+            z-index: 10;
+        }
+
+        .title {
+            font-size: 24px;
+            font-weight: 900;
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+            text-transform: uppercase;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            font-weight: 600;
+            color: #6c757d;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .year-badge {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .year-display {
+            display: inline-block;
+            font-size: 20px;
+            font-weight: 900;
+            color: white;
+            background: #2c3e50;
+            padding: 8px 24px;
+            border-radius: 25px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+
+        .data-container {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .data-column {
+            flex: 1;
+            text-align: center;
+            position: relative;
+            background: white;
+            border-radius: 12px;
+            padding: 20px 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: all 0.4s ease;
+        }
+
+        .data-column:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        .data-label {
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            margin-bottom: 10px;
+            opacity: 0.8;
+        }
+
+        .data-column.temporarios .data-label {
+            color: #f83d03;
+        }
+
+        .data-column.efetivos .data-label {
+            color: #024796;
+        }
+
+        .percentage {
+            font-family: 'Roboto Mono', monospace;
+            font-size: 68px;
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 12px;
+            position: relative;
+        }
+
+        .data-column.temporarios .percentage {
+            color: #f83d03;
+        }
+
+        .data-column.efetivos .percentage {
+            color: #024796;
+        }
+
+        .bar-container {
+            width: 100%;
+            height: 35px;
+            background: #e9ecef;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 10px;
+        }
+
+        .bar {
+            height: 100%;
+            border-radius: 20px;
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .data-column.temporarios .bar {
+            background: linear-gradient(90deg, #f83d03 0%, #ff6b35 100%);
+        }
+
+        .data-column.efetivos .bar {
+            background: linear-gradient(90deg, #024796 0%, #0066cc 100%);
+        }
+
+        .bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.4) 50%, transparent 100%);
+            animation: shine 2s infinite;
+        }
+
+        @keyframes shine {
+            0%, 100% { transform: translateX(-100%); }
+            50% { transform: translateX(100%); }
+        }
+
+        .description {
+            font-size: 11px;
+            color: #495057;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .toggle-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .toggle-button {
+            background: #dee2e6;
+            border: 3px solid #2c3e50;
+            border-radius: 30px;
+            padding: 6px;
+            width: 200px;
+            height: 56px;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .toggle-button:hover {
+            transform: scale(1.05);
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 6px;
+            left: 6px;
+            width: 92px;
+            height: 40px;
+            background: #f83d03;
+            border-radius: 25px;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+        }
+
+        .toggle-button.active .toggle-slider {
+            transform: translateX(92px);
+            background: #27ae60;
+        }
+
+        .toggle-labels {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+            height: 100%;
+        }
+
+        .toggle-label {
+            font-weight: 900;
+            font-size: 18px;
+            color: rgba(255,255,255,0.7);
+            transition: all 0.3s ease;
+            flex: 1;
+            text-align: center;
+        }
+
+        .toggle-button:not(.active) .toggle-label:first-child,
+        .toggle-button.active .toggle-label:last-child {
+            color: white;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+
+        .ranking-card {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffe8a1 100%);
+            border: 3px solid #ffc107;
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        .ranking-title {
+            font-size: 12px;
+            font-weight: 800;
+            color: #856404;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .ranking-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            color: #856404;
+        }
+
+        .ranking-position {
+            font-size: 32px;
+            font-weight: 900;
+            font-family: 'Roboto Mono', monospace;
+        }
+
+        .ranking-arrow {
+            font-size: 32px;
+            color: #27ae60;
+            animation: bounce 1s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .ranking-note {
+            font-size: 11px;
+            font-weight: 600;
+            color: #856404;
+            text-align: center;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        .apple-decoration {
+            position: absolute;
+            bottom: 15px;
+            right: 20px;
+            font-size: 32px;
+            opacity: 0.6;
+            transform: rotate(-15deg);
+        }
+
+        .ruler-decoration {
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            width: 80px;
+            height: 8px;
+            background: repeating-linear-gradient(
+                90deg,
+                #ffc107 0px,
+                #ffc107 8px,
+                #2c3e50 8px,
+                #2c3e50 10px
+            );
+            border-radius: 4px;
+            opacity: 0.4;
+        }
+
+        .source {
+            position: absolute;
+            bottom: 8px;
+            left: 20px;
+            font-size: 9px;
+            color: #6c757d;
+            font-weight: 600;
+        }
+
+        @keyframes fadeIn {
+            from { 
+                opacity: 0; 
+                transform: scale(0.95);
+            }
+            to { 
+                opacity: 1; 
+                transform: scale(1);
+            }
+        }
+
+        .animating {
+            animation: fadeIn 0.5s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="classroom-container">
+        <div class="whiteboard">
+            <div class="ruler-decoration"></div>
+            <img src="https://jamildo.com/media/uploads/logojamildo.png" alt="Jamildo" class="logo" onerror="this.style.display='none'">
+            
+            <h1 class="title">Professores em Pernambuco</h1>
+            <p class="subtitle">Rede Estadual de Ensino</p>
+            
+            <div class="year-badge">
+                <div class="year-display" id="yearDisplay">ANO: 2024</div>
+            </div>
+            
+            <div class="data-container" id="dataContainer">
+                <div class="data-column temporarios">
+                    <div class="data-label">📝 Temporários</div>
+                    <div class="percentage" id="tempPercent">52,1%</div>
+                    <div class="bar-container">
+                        <div class="bar" id="tempBar" style="width: 52.1%"></div>
+                    </div>
+                    <div class="description" id="tempDesc">Ainda maioria, mas diminuiu</div>
+                </div>
+                
+                <div class="data-column efetivos">
+                    <div class="data-label">🎓 Efetivos</div>
+                    <div class="percentage" id="efetPercent">46,7%</div>
+                    <div class="bar-container">
+                        <div class="bar" id="efetBar" style="width: 46.7%"></div>
+                    </div>
+                    <div class="description" id="efetDesc">Crescimento de 10,35 p.p.</div>
+                </div>
+            </div>
+            
+            <div class="toggle-container">
+                <button class="toggle-button active" id="toggleBtn">
+                    <div class="toggle-slider"></div>
+                    <div class="toggle-labels">
+                        <span class="toggle-label">2023</span>
+                        <span class="toggle-label">2024</span>
+                    </div>
+                </button>
+            </div>
+            
+            <div class="ranking-card" id="rankingCard">
+                <div class="ranking-title">📊 Ranking Nacional</div>
+                <div class="ranking-content">
+                    <span id="rankingFrom" style="text-decoration: line-through; opacity: 0.5;">8º</span>
+                    <span class="ranking-arrow">→</span>
+                    <span class="ranking-position" id="rankingTo">14º</span>
+                    <span style="font-size: 14px;">lugar</span>
+                </div>
+                <div class="ranking-note">Melhorou 6 posições! 🎉</div>
+            </div>
+            
+            <div class="apple-decoration">🍎</div>
+            <div class="source">Fonte: Censo Escolar INEP 2023/2024</div>
+        </div>
+    </div>
+
+    <script>
+        const toggleBtn = document.getElementById('toggleBtn');
+        const yearDisplay = document.getElementById('yearDisplay');
+        const tempPercent = document.getElementById('tempPercent');
+        const efetPercent = document.getElementById('efetPercent');
+        const tempBar = document.getElementById('tempBar');
+        const efetBar = document.getElementById('efetBar');
+        const tempDesc = document.getElementById('tempDesc');
+        const efetDesc = document.getElementById('efetDesc');
+        const rankingFrom = document.getElementById('rankingFrom');
+        const rankingTo = document.getElementById('rankingTo');
+        const dataContainer = document.getElementById('dataContainer');
+        const rankingCard = document.getElementById('rankingCard');
+
+        const data = {
+            2023: {
+                temp: 63.65,
+                efet: 36.35,
+                tempDesc: '8º menor índice de efetivos no Brasil',
+                efetDesc: 'Déficit estrutural grave',
+                rankingFrom: '—',
+                rankingTo: '8º'
+            },
+            2024: {
+                temp: 52.1,
+                efet: 46.7,
+                tempDesc: 'Ainda maioria, mas diminuiu',
+                efetDesc: 'Crescimento de 10,35 p.p.',
+                rankingFrom: '8º',
+                rankingTo: '14º'
+            }
+        };
+
+        let currentYear = 2024;
+        let isAnimating = false;
+
+        function animateValue(element, start, end, duration) {
+            const startTime = performance.now();
+            
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                
+                const easeOutCubic = 1 - Math.pow(1 - progress, 3);
+                const current = start + (end - start) * easeOutCubic;
+                
+                element.textContent = current.toFixed(1) + '%';
+                
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                }
+            }
+            
+            requestAnimationFrame(update);
+        }
+
+        function updateData(year) {
+            if (isAnimating) return;
+            isAnimating = true;
+
+            const d = data[year];
+            
+            // Update year display
+            yearDisplay.textContent = `ANO: ${year}`;
+            
+            // Add animation class
+            dataContainer.classList.add('animating');
+            rankingCard.classList.add('animating');
+            
+            // Get current values
+            const currentTemp = parseFloat(tempPercent.textContent);
+            const currentEfet = parseFloat(efetPercent.textContent);
+            
+            // Update bars immediately
+            tempBar.style.width = d.temp + '%';
+            efetBar.style.width = d.efet + '%';
+            
+            // Animate numbers
+            animateValue(tempPercent, currentTemp, d.temp, 800);
+            animateValue(efetPercent, currentEfet, d.efet, 800);
+            
+            // Update descriptions
+            tempDesc.textContent = d.tempDesc;
+            efetDesc.textContent = d.efetDesc;
+            
+            // Update ranking with clear visualization
+            rankingFrom.textContent = d.rankingFrom;
+            rankingTo.textContent = d.rankingTo;
+            
+            // Remove animation class after animation completes
+            setTimeout(() => {
+                dataContainer.classList.remove('animating');
+                rankingCard.classList.remove('animating');
+                isAnimating = false;
+            }, 800);
+        }
+
+        toggleBtn.addEventListener('click', () => {
+            if (isAnimating) return;
+            
+            toggleBtn.classList.toggle('active');
+            currentYear = currentYear === 2024 ? 2023 : 2024;
+            updateData(currentYear);
+        });
+    </script>
+</body>
+</html>
